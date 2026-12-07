@@ -131,7 +131,7 @@ const nm=b.match(/nominal\s*\**\s*(cod|transfer|tf)?\**\s*:?\s*(?:rp\.?)?\s*([\d
 const cod=/order\s*cod|nominal\s*\**\s*cod/i.test(b)&&!/order\s*transfer/i.test(b);
 const al0=(b.match(/alamat\s*:\s*([\s\S]*?)(?=\n\s*\n|\n\s*dari\s*:|$)/i)||[,''])[1].replace(/\s+/g,' ').trim();
 const F=/nama\s*:/i.test(b)?null:fb(b),al=al0||(F?F.alamat:'');const loc=cand(al);const ok=loc.length>0&&loc[0][0]>=9&&(loc.length<2||loc[0][0]-loc[1][0]>=2);
-return{nama:g(/nama\s*:\s*(.+)/i).replace(/\*/g,'')||(F?F.nama:''),telp:ph((b.split(/\n\s*dari\s*:/i)[0].match(/\b(?:hp|wa|telp|telepon|whatsapp)\b[^\d\n]{0,12}?([+\d][\d \-]{7,})/i)||b.split(/\n\s*dari\s*:/i)[0].match(/((?:\+?62|0)8\d[\d \-]{7,})/)||[,''])[1]||(F?F.telp:'')),alamat:al,cod:cod?'1':'0',amt:nm?+nm[2].replace(/[.,]/g,''):0,kurir:'spx',berat:w||wf||1,isi:lines.join(' + '),loc,sel:0,conf:ok,q:'',cs:(b.match(/^\s*cs\.?\s*(.+)$/im)||[,''])[1].trim(),rep:/\brepeat\b/i.test(b),jenis:'pickup',jam:'19:00'}})}
+return{nama:g(/nama\s*:\s*(.+)/i).replace(/\*/g,'')||(F?F.nama:''),telp:ph((b.split(/\n\s*dari\s*:/i)[0].match(/\b(?:hp|wa|telp|telepon|whatsapp)\b[^\d\n]{0,12}?([+\d][\d \-]{7,})/i)||b.split(/\n\s*dari\s*:/i)[0].match(/((?:\+?62|0)8\d[\d \-]{7,})/)||[,''])[1]||(F?F.telp:'')),alamat:al,cod:cod?'1':'0',amt:nm?+nm[2].replace(/[.,]/g,''):0,kurir:'spx',berat:w||wf||1,isi:lines.join(' + '),loc,sel:0,conf:ok,q:'',cs:(b.match(/^\s*cs\.?\s*(.+)$/im)||[,''])[1].trim(),rep:/\brepeat\b/i.test(b),jenis:'pickup'}})}
 if(typeof document!=='undefined'){
 const $=i=>document.getElementById(i);let O=[];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -140,14 +140,13 @@ const opts=o=>o.loc.length?o.loc.map((x,i)=>`<option value="${i}"${i==o.sel?' se
 const bad=o=>o.jenis=='dropoff'&&o.cod!='1'&&o.kurir=='jnt';
 const good=o=>o.loc.length&&o.conf&&o.telp.length>=10&&o.alamat&&o.amt>0&&!bad(o);
 const why=o=>!o.loc.length?'lokasi tidak ketemu':!o.conf?'lokasi belum pasti (tap jika sudah benar)':bad(o)?'J&T tidak tersedia untuk Dropoff non-COD, ganti kurir':o.telp.length<10?'No HP kurang':!o.alamat?'alamat kosong':'nominal 0';
-const JAM=Array.from({length:14},(_,i)=>String(i+8).padStart(2,'0')+':00');
 function render(){$('out').innerHTML=O.map((o,i)=>{const f=fb(o);return`<div class="card" data-i="${i}"><div class="hd"><b>#${i+1} ${esc(o.nama)}</b><span class="st ${good(o)?'ok':'w'}" data-conf="1" style="cursor:pointer;text-align:right">${good(o)?'OK':'CEK: '+why(o)}</span></div>
 <label>Nama<input data-f="nama" value="${esc(o.nama)}"></label><label>No HP (62...)<input data-f="telp" inputmode="numeric" value="${esc(o.telp)}"></label>
 <label>Alamat<textarea data-f="alamat" rows="3">${esc(o.alamat)}</textarea></label>
 <label>Kecamatan, Kota<select data-f="sel">${opts(o)}</select></label><input data-f="q" placeholder="Cari lokasi lain, mis. citangkil">
 <div class="row"><label>Bayar<select data-f="cod"><option value="1"${o.cod=='1'?' selected':''}>COD</option><option value="0"${o.cod=='0'?' selected':''}>Transfer</option></select></label><label>Nominal<input data-f="amt" inputmode="numeric" value="${o.amt}"></label></div>
 <div class="row"><label>Kurir<select data-f="kurir">${Object.keys(K).map(k=>`<option value="${k}"${k==o.kurir?' selected':''}>${K[k][2]}${k==f?' (cadangan)':''}</option>`).join('')}</select></label><label>Berat (kg)<input data-f="berat" inputmode="decimal" value="${o.berat}"></label></div>
-<div class="row"><label>Pengiriman<select data-f="jenis"><option value="pickup"${o.jenis!='dropoff'?' selected':''}>Pickup (dijemput kurir)</option><option value="dropoff"${o.jenis=='dropoff'?' selected':''}>Dropoff (antar ke gerai)</option></select></label>${o.jenis=='dropoff'?'':`<label>Jam pickup<select data-f="jam"><option value=""${o.jam==''?' selected':''}>Tanpa jam</option>${JAM.map(j=>`<option value="${j}"${j==o.jam?' selected':''}>${j.replace(':','.')}</option>`).join('')}</select></label>`}</div>
+<div class="row"><label>Pengiriman<select data-f="jenis"><option value="pickup"${o.jenis!='dropoff'?' selected':''}>Pickup (dijemput kurir)</option><option value="dropoff"${o.jenis=='dropoff'?' selected':''}>Dropoff (antar ke gerai)</option></select></label></div>
 <label>Isi paket<input data-f="isi" value="${esc(o.isi)}"></label></div>`}).join('');
 $('bar').hidden=!O.length;$('sum').textContent=O.length+' order, '+O.filter(o=>!good(o)).length+' perlu dicek'}
 $('go').onclick=()=>{O=parse($('in').value);$('msg').textContent=O.length?'':'';if(!O.length)$('out').innerHTML='<p>Tidak ada form yang terbaca.</p>';render()};
@@ -156,7 +155,7 @@ if(f=='q'){const q=norm(t.value).trim();if(q.length>2){o.loc=E.filter(e=>(e.nc+e
 o[f]=t.value});
 $('out').addEventListener('change',x=>{const t=x.target,f=t.dataset.f;if(!['sel','cod','kurir','amt','telp','jenis'].includes(f))return;const o=O[t.closest('.card').dataset.i];
 if(f=='sel'){o.sel=+t.value;o.conf=true}else if(f=='amt')o.amt=+String(t.value).replace(/\D/g,'');else o[f]=t.value;render()});
-const rec=o=>{const e=o.loc[o.sel]?.[1];return{nama:o.nama,telp:ph(o.telp),alamat:o.alamat,cod:o.cod,amt:+o.amt||0,kurir:o.kurir,berat:parseFloat(String(o.berat).replace(',','.'))||1,isi:o.isi,kec:e?e.c:'',kota:e?e.k:'',prov:e?e.p:'',cs:o.cs||'',rep:!!o.rep,st:o.st||'baru',jenis:o.jenis=='dropoff'?'dropoff':'pickup',jam:o.jenis=='dropoff'?'':(o.jam??'19:00')}};
+const rec=o=>{const e=o.loc[o.sel]?.[1];return{nama:o.nama,telp:ph(o.telp),alamat:o.alamat,cod:o.cod,amt:+o.amt||0,kurir:o.kurir,berat:parseFloat(String(o.berat).replace(',','.'))||1,isi:o.isi,kec:e?e.c:'',kota:e?e.k:'',prov:e?e.p:'',cs:o.cs||'',rep:!!o.rep,st:o.st||'baru',jenis:o.jenis=='dropoff'?'dropoff':'pickup'}};
 let DB=null,DAYS=[],HS=[],SR=[],SEL=new Set(),DEL=null,DD=false,UNo=null,PN=false,MO='',DAY='',Q='',ON=new Set(),HL=false,tm=0,BD='';
 const nz=s=>String(s||'').toLowerCase(),pad=n=>String(n).padStart(2,'0'),rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');
 const dayId=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -164,7 +163,7 @@ const rng=id=>{const[y,m,d]=id.split('-').map(Number);return[new Date(y,m-1,d).g
 const MN=v=>{const[y,m]=v.split('-');return new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})};
 const DN=id=>{const[y,m,d]=id.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 const ST={baru:'Baru',diunduh:'Sudah diunduh',upload:'Sudah di-upload'};
-const det=h=>`${esc(h.isi||'-')}<br><span style="color:var(--m)">${h.cod=='1'?'COD':'Transfer (non-COD)'} · ${rp(h.amt)} · ${esc(h.berat)} kg · ${esc(K[h.kurir]?K[h.kurir][2]:h.kurir)} · ${h.jenis=='dropoff'?'Dropoff':'Pickup'+(h.jam?' '+esc(h.jam.replace(':','.')):'')}<br>${esc(h.telp)}<br>${esc(h.alamat)}, ${esc(h.kec)}, ${esc(h.kota)}<br>${esc(new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}))}${h.cs?' · CS '+esc(h.cs):''}${h.rep?' · Repeat':''}</span>`;
+const det=h=>`${esc(h.isi||'-')}<br><span style="color:var(--m)">${h.cod=='1'?'COD':'Transfer (non-COD)'} · ${rp(h.amt)} · ${esc(h.berat)} kg · ${esc(K[h.kurir]?K[h.kurir][2]:h.kurir)} · ${h.jenis=='dropoff'?'Dropoff':'Pickup'}<br>${esc(h.telp)}<br>${esc(h.alamat)}, ${esc(h.kec)}, ${esc(h.kota)}<br>${esc(new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}))}${h.cs?' · CS '+esc(h.cs):''}${h.rep?' · Repeat':''}</span>`;
 const dkey=h=>[h.telp,nz(h.alamat),+h.amt,nz(h.isi),h.cod,+h.berat].join('|');
 const dbq=async q=>(await q.get()).docs.map(d=>({id:d.id,...d.data()}));
 const dayDocs=id=>{const[a,b]=rng(id);return dbq(DB.collection('orders').where('ts','>=',a).where('ts','<',b).orderBy('ts','desc').limit(1000))};
@@ -248,8 +247,8 @@ window.addEventListener('everpro-synced',async e=>{while(!DB)await new Promise(r
 if(window.claude)claude.use('db').then(db=>{if(!db){$('hs').textContent='Penyimpanan tidak tersedia di tampilan ini.';return}DB=db;
 DB.collection('days').orderBy('d','desc').limit(1000).onSnapshot(s=>{DAYS=s.docs.map(d=>d.data());hist();if(!DAYS.length)heal()},e=>{$('hs').textContent='Gagal memuat: '+(e&&e.message||'')})});
 async function run(SRC){$('msg').textContent='';try{let sv=false;if(!SRC)sv=await persist();
-const rows=(SRC||O.map(rec)).map((o,i)=>{const e={c:o.kec,k:o.kota},k=K[o.kurir],c=o.cod=='1',a=+o.amt||0,dr=o.jenis=='dropoff',jm=dr?'':(o.jam??'19:00');
-return[i+1,(c?'COD ':'')+(dr?'DROPOFF':'PICKUP'),k[0],k[1],S.nama,S.alamat,S.telp,S.kec,S.kota,o.nama,o.alamat,+ph(o.telp),e?e.c:'',e?e.k:'',parseFloat(String(o.berat).replace(',','.'))||1,'','','',o.isi,'','tidak',c?'':a,c?a:'',jm?'Pickup jam '+jm.replace(':','.'):'','']});
+const rows=(SRC||O.map(rec)).map((o,i)=>{const e={c:o.kec,k:o.kota},k=K[o.kurir],c=o.cod=='1',a=+o.amt||0,dr=o.jenis=='dropoff';
+return[i+1,(c?'COD ':'')+(dr?'DROPOFF':'PICKUP'),k[0],k[1],S.nama,S.alamat,S.telp,S.kec,S.kota,o.nama,o.alamat,+ph(o.telp),e?e.c:'',e?e.k:'',parseFloat(String(o.berat).replace(',','.'))||1,'','','',o.isi,'','tidak',c?'':a,c?a:'','','']});
 const ws=XLSX.utils.aoa_to_sheet([H,...rows]);rows.forEach((r,i)=>{[6,11].forEach(c=>{const x=ws[XLSX.utils.encode_cell({r:i+1,c})];if(x)x.z='0'})});
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Upload');
 const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),d=await claude.use('downloads');
