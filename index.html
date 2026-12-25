@@ -15,7 +15,7 @@ button{font:inherit;font-weight:600;background:var(--p);color:#fff;border:0;bord
 <textarea id="in" rows="9" placeholder="Form pesanan&#10;Cs. ...&#10;- Nama: ...&#10;- No HP: ...&#10;- Alamat: ..."></textarea>
 <button id="go">Proses</button><div id="out"></div>
 <div class="bar" id="bar" hidden><div id="sum"></div><div id="msg"></div><button id="sv">Simpan order</button><button id="dl">Unduh Excel untuk Everpro</button></div>
-<button id="op" style="margin-top:18px">Data order tersimpan</button><div id="pn" hidden><div id="fl" style="display:flex;flex-wrap:wrap;gap:6px"><button data-f="today" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Hari ini</button><button data-f="yest" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Kemarin</button><button data-f="7" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">7 hari</button><button data-f="30" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">30 hari</button><button data-f="date" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Pilih tanggal</button></div><input type="date" id="pd" hidden><input id="qs" placeholder="Cari nama, no HP, alamat, kota, isi paket" style="margin-top:10px"><p style="font-size:12px;margin:2px 0 8px">Cari di 1.000 order terbaru. No HP dicari di semua order.</p><p id="hs">Memuat...</p><div id="rk" class="card" hidden></div><button id="sa" hidden>Pilih semua</button><button id="su" hidden>Pilih yang belum di-upload</button><button id="dd" hidden style="background:none;color:var(--w);border:1px solid var(--b)"></button><div id="hl"></div><button id="dh" hidden>Unduh Excel</button><button id="rb" hidden>Unduh rekap periode (Excel)</button><button id="im" style="background:none;color:var(--p);border:1px solid var(--b)">Impor cadangan offline (.json)</button><input type="file" id="imf" accept=".json,application/json" hidden><button id="ex" hidden style="background:none;color:var(--p);border:1px solid var(--b)">Cadangkan data (.json)</button><button id="hd" hidden style="background:none;color:var(--w);border:1px solid var(--b)"></button></div>
+<button id="op" style="margin-top:18px">Data order tersimpan</button><div id="pn" hidden><div id="fl" style="display:flex;flex-wrap:wrap;gap:6px"><button data-f="today" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Hari ini</button><button data-f="yest" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Kemarin</button><button data-f="7" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">7 hari</button><button data-f="30" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">30 hari</button><button data-f="date" style="width:auto;flex:1 0 30%;margin:0;padding:8px;border:1px solid var(--b)">Pilih tanggal</button></div><button id="pdb" hidden style="background:none;color:var(--t);border:1px solid var(--b)"></button><div id="cal" class="card" hidden></div><input id="qs" placeholder="Cari nama, no HP, alamat, kota, isi paket" style="margin-top:10px"><p style="font-size:12px;margin:2px 0 8px">Cari di 1.000 order terbaru. No HP dicari di semua order.</p><p id="hs">Memuat...</p><div id="rk" class="card" hidden></div><button id="sa" hidden>Pilih semua</button><button id="su" hidden>Pilih yang belum di-upload</button><button id="dd" hidden style="background:none;color:var(--w);border:1px solid var(--b)"></button><div id="hl"></div><button id="dh" hidden>Unduh Excel</button><button id="rb" hidden>Unduh rekap periode (Excel)</button><button id="im" style="background:none;color:var(--p);border:1px solid var(--b)">Impor cadangan offline (.json)</button><input type="file" id="imf" accept=".json,application/json" hidden><button id="ex" hidden style="background:none;color:var(--p);border:1px solid var(--b)">Cadangkan data (.json)</button><button id="hd" hidden style="background:none;color:var(--w);border:1px solid var(--b)"></button></div>
 </main>
 <script>window.__OFFLINE=true;
 (function(){
@@ -168,7 +168,7 @@ o[f]=t.value;saveDraft()});
 $('out').addEventListener('change',x=>{const t=x.target,f=t.dataset.f;if(!['sel','cod','kurir','amt','telp','jenis'].includes(f))return;const o=O[t.closest('.card').dataset.i];
 if(f=='sel'){o.sel=+t.value;o.conf=true}else if(f=='amt')o.amt=money(t.value);else o[f]=t.value;render();if(f=='telp')cekHp()});
 const rec=o=>{const e=o.loc[o.sel]?.[1];return{nama:o.nama,telp:ph(o.telp),alamat:o.alamat,cod:o.cod,amt:+o.amt||0,kurir:o.kurir,berat:parseFloat(String(o.berat).replace(',','.'))||1,isi:o.isi,kec:e?e.c:'',kota:e?e.k:'',prov:e?e.p:'',cs:o.cs||'',rep:!!o.rep,st:o.st||'baru',jenis:o.jenis=='dropoff'?'dropoff':'pickup'}};
-let DB=null,DAYS=[],HS=[],SR=[],SEL=new Set(),DEL=null,DD=false,UNo=null,PN=false,F='today',PD='',Q='',ON=new Set(),HL=false,tm=0,BD='';
+let DB=null,DAYS=[],HS=[],SR=[],SEL=new Set(),DEL=null,DD=false,UNo=null,PN=false,F='today',PA='',PB='',P1='',CO=false,CM=null,Q='',ON=new Set(),HL=false,tm=0,BD='';
 const nz=s=>String(s||'').toLowerCase(),pad=n=>String(n).padStart(2,'0'),rp=n=>'Rp'+(+n||0).toLocaleString('id-ID');
 const dayId=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const rng=id=>{const[y,m,d]=id.split('-').map(Number);return[new Date(y,m-1,d).getTime(),new Date(y,m-1,d+1).getTime()]};
@@ -196,7 +196,7 @@ for(const h of a){if(h.st=='upload')continue;await DB.collection('orders').doc(h
 function clr(n){O=[];$('in').value='';render();saveDraft();$('out').innerHTML='<p>'+n+' order tersimpan. Lihat di Data order tersimpan.</p>'}
 const L=()=>Q.trim()?SR:HS;
 const ago=n=>{const d=new Date();return dayId(new Date(d.getFullYear(),d.getMonth(),d.getDate()-n).getTime())};
-const span=()=>F=='yest'?[ago(1),ago(1)]:F=='7'?[ago(6),ago(0)]:F=='30'?[ago(29),ago(0)]:F=='date'&&PD?[PD,PD]:[ago(0),ago(0)];
+const span=()=>F=='yest'?[ago(1),ago(1)]:F=='7'?[ago(6),ago(0)]:F=='30'?[ago(29),ago(0)]:F=='date'&&PA?[PA,PB]:[ago(0),ago(0)];
 const tgl=()=>{const[a,b]=span();return a==b?DN(a):DN(a)+' - '+DN(b)};
 const jam=t=>new Date(t).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
 function subRange(){if(UNo){UNo();UNo=null}HS=[];if(!DB){hist();return}const[a,b]=span();
@@ -213,9 +213,15 @@ const row=(h,sd)=>`<div class="card" data-h="${esc(h.id)}"><div style="display:f
 function rk(title,ds){const s=k=>ds.reduce((a,d)=>a+(+d[k]||0),0),kt={};ds.forEach(d=>{try{const o=JSON.parse(d.kota||'{}');for(const k in o)kt[k]=(kt[k]||0)+o[k]}catch(e){}});
 const top=Object.entries(kt).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,n])=>esc(k)+' ('+n+')').join(', ');
 return`<b>${esc(title)}</b><br>${s('n')} order, total ${rp(s('codAmt')+s('trfAmt'))}<br>COD: ${s('cod')} order, ${rp(s('codAmt'))}<br>Transfer: ${s('trf')} order, ${rp(s('trfAmt'))}<br>Jawa/Bali: ${s('jb')}, luar Jawa/Bali: ${s('n')-s('jb')}<br>Repeat: ${s('rep')} · Belum di-upload: ${s('n')-s('up')}<br><span style="color:var(--m)">Kota terbanyak: ${top}</span>`}
+function cal(){$('pdb').hidden=F!='date';$('cal').hidden=F!='date'||!CO;$('pdb').textContent=P1?DN(P1)+' - pilih tanggal akhir':PA?'📅 '+tgl():'📅 Pilih tanggal';if($('cal').hidden)return;
+const y=CM.getFullYear(),m=CM.getMonth(),nav='width:auto;margin:0;padding:6px 16px;background:none;color:var(--p);border:1px solid var(--b)';
+let g=['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(x=>'<small style="color:var(--m)">'+x+'</small>').join('')+'<span></span>'.repeat(new Date(y,m,1).getDay());
+for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const id=dayId(new Date(y,m,d).getTime()),on=P1?id==P1:id>=PA&&id<=PB;
+g+=`<button data-d="${id}" style="margin:0;padding:9px 0;background:${on?'var(--p)':'none'};color:${on?'#fff':'var(--t)'};border:1px solid ${id==ago(0)?'var(--p)':'transparent'}">${d}</button>`}
+$('cal').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><button data-m="-1" style="${nav}">‹</button><b>${MN(y+'-'+pad(m+1))}</b><button data-m="1" style="${nav}">›</button></div><p style="font-size:12px">${P1?'Tap tanggal akhir (tap tanggal yang sama untuk 1 hari).':'Tap tanggal awal, lalu tanggal akhir.'}</p><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center">${g}</div>`}
 function hist(){const tot=DAYS.reduce((a,d)=>a+d.n,0),q=!!Q.trim(),[a,b]=span(),ds=DAYS.filter(d=>d.d>=a&&d.d<=b),list=L();
 $('op').hidden=PN;$('pn').hidden=!PN;$('op').textContent='Data order tersimpan ('+tot+')';
-document.querySelectorAll('#fl button').forEach(x=>{const on=x.dataset.f==F;x.style.background=on?'var(--p)':'none';x.style.color=on?'#fff':'var(--p)'});$('pd').hidden=F!='date';
+document.querySelectorAll('#fl button').forEach(x=>{const on=x.dataset.f==F;x.style.background=on?'var(--p)':'none';x.style.color=on?'#fff':'var(--p)'});cal();
 const rkh=!q&&ds.length?rk('Rekap '+tgl(),ds):'';
 $('hl').innerHTML=list.map(x=>row(x,q||a!=b)).join('');$('hs').textContent=q?SR.length+' hasil pencarian':tgl()+': '+HS.length+' order';$('rk').hidden=!rkh;$('rk').innerHTML=rkh;
 const dp=q?[]:dups();$('dd').hidden=!dp.length;$('dd').textContent=DD?'Yakin hapus '+dp.length+' order ganda? Tap lagi':'Hapus '+dp.length+' order ganda persis sama (sisakan yang pertama)';
@@ -225,8 +231,10 @@ $('sa').hidden=!list.length;$('su').hidden=!list.some(h=>h.st!='upload');$('dh')
 const reset=()=>{SEL.clear();ON.clear();BD='';DD=false;DEL=null};
 $('op').onclick=()=>{PN=true;reset();history.pushState({pn:1},'');subRange();heal();scrollTo(0,0)};
 addEventListener('popstate',e=>{PN=!!(e.state&&e.state.pn);reset();Q='';$('qs').value='';SR=[];PN?subRange():hist()});
-$('fl').onclick=x=>{const k=x.target.dataset.f;if(!k)return;F=k;if(F=='date'&&!PD)$('pd').value=PD=ago(0);reset();subRange()};
-$('pd').onchange=e=>{PD=e.target.value;reset();subRange()};
+$('fl').onclick=x=>{const k=x.target.dataset.f;if(!k)return;F=k;P1='';CO=F=='date';if(CO){const[y,m]=(PA||ago(0)).split('-');CM=new Date(y,m-1,1)}reset();subRange()};
+$('pdb').onclick=()=>{CO=!CO;P1='';hist()};
+$('cal').onclick=x=>{const t=x.target.closest('button');if(!t)return;const{d,m}=t.dataset;
+if(m){CM=new Date(CM.getFullYear(),CM.getMonth()+ +m,1);hist()}else if(!P1){P1=d;hist()}else{[PA,PB]=[P1,d].sort();P1='';CO=false;reset();subRange()}};
 $('qs').oninput=e=>{Q=e.target.value;SEL.clear();clearTimeout(tm);tm=setTimeout(runSearch,400)};
 $('sa').onclick=()=>{const a=L();SEL=SEL.size==a.length?new Set():new Set(a.map(h=>h.id));hist()};
 $('su').onclick=()=>{SEL=new Set(L().filter(h=>h.st!='upload').map(h=>h.id));hist()};
