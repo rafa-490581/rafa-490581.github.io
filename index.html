@@ -123,14 +123,16 @@ const A=(i<0?L:L.slice(0,i)).filter(x=>!/^form\s+pesanan|^cs\b|order\s+(cod|tran
 const pi=A.findIndex(x=>/^[+\d][\d \-]{8,}$/.test(x)),R=A.filter((_,k)=>k!=pi);return{nama:R[0]||'',telp:pi>=0?A[pi]:'',alamat:R.slice(1).join(' ')}}
 function req(b){const t=b.replace(/\b(sebelah|samping|depan|belakang|dekat|seberang)\s+((agen|kantor|counter|konter|gerai)\s+)?(spx|jne|jnt|j\s*&\s*t)\b/gi,' '),m=[...t.matchAll(/\b(spx|shopee\s*(?:express|xpress)|jne|jnt|j\s*[&n]\s*t)\b/gi)].pop();if(!m)return'spx';const k=m[1].toLowerCase();return k=='jne'?'jne':k[0]=='j'?'jnt':'spx'}
 function money(v){const m=String(v).match(/(\d[\d.,]*)\s*(rb|ribu|k|jt|juta)?(?![a-z])/i);if(!m)return 0;const x=m[1].replace(/[.,]+$/,''),n=+x.replace(/[.,]/g,'');if(!m[2])return n;if(/^\d{1,3}([.,]\d{3})+$/.test(x))return n;return Math.round(parseFloat(x.replace(',','.'))*(/^j/i.test(m[2])?1e6:1e3))}
-function split(txt){return txt.split(/(?=form\s+pesanan)/i).flatMap(c=>{const out=[];let cur=[],nama=false,nom=false,dari=false;
+const clIsi=s=>String(s||'').replace(/(^|\s*\+\s*)\d{1,2}\/\d{1,2}(\/\d{2,4})? \d{1,2}[.:]?\d{2} .*$/,'');
+const noWa=t=>t.replace(/^[^\S\n]*\[\d{1,2}[\/.]\d{1,2}[^\]\n]*\][^\S\n]*([^:\n]*):[^\S\n]*(form[^\S\n]+pesanan)?/gim,(m,n,f)=>(f?f+'\n':'')+(/^\W*cs\b/i.test(n)?n+'\n':''));
+function split(txt){return noWa(txt).split(/(?=form\s+pesanan)/i).flatMap(c=>{const out=[];let cur=[],nama=false,nom=false,dari=false;
 for(const l of c.split('\n')){const nm=/nama\s*:/i.test(l),hd=/order\s*\**\s*(cod|transfer|tf)\b|^\W*cs\b|^[^\p{L}]*madu(?!\s+al[\s-])/iu.test(l);
 if((hd&&nom&&(nama||dari))||(nm&&nama)){out.push(cur.join('\n'));cur=[];nama=nom=dari=false}
 cur.push(l);if(nm)nama=true;if(/nominal/i.test(l))nom=true;if(/^\W*dari\s*:/i.test(l))dari=true}
 out.push(cur.join('\n'));return out})}
 function parse(txt){return split(txt).filter(b=>/nama\s*:|nominal/i.test(b)).map(b=>{
 const g=(re)=>{const m=b.match(re);return m?m[1].trim():''};
-const lines=b.split('\n').filter(l=>/madu/i.test(l)&&!/nama\s*:|alamat\s*:|dari\s*:/i.test(l)).map(l=>l.replace(/[^\p{L}\p{N}\s+.,()\/-]/gu,'').replace(/\s+/g,' ').trim());
+const lines=b.split('\n').filter(l=>/madu/i.test(l)&&!/nama\s*:|alamat\s*:|dari\s*:|^\W*cs\b/i.test(l)).map(l=>l.replace(/[^\p{L}\p{N}\s+.,()\/-]/gu,'').replace(/\s+/g,' ').trim());
 const wk=l=>{let t=0;for(const m of l.matchAll(/(\d+(?:[.,]\d+)?)\s*(kilogram|kilo|kg|gram|gr|g)\b/gi)){let v=parseFloat(m[1].replace(',','.'));if(!/^k/i.test(m[2]))v/=1000;t+=v}return t};
 let w=0,wf=0;for(const l of lines){const m=l.match(/\b(\d+)\s*[x×]\b|\b[x×]\s*(\d+)\b/i),q=m?+(m[1]||m[2]):1,k=wk(l);wf+=q;w+=k*q}
 w=Math.round(w*100)/100;
@@ -175,7 +177,7 @@ const rng=id=>{const[y,m,d]=id.split('-').map(Number);return[new Date(y,m-1,d).g
 const MN=v=>{const[y,m]=v.split('-');return new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'})};
 const DN=id=>{const[y,m,d]=id.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})};
 const ST={baru:'Baru',diunduh:'Sudah diunduh',upload:'Sudah di-upload'};
-const det=h=>`${esc(h.isi||'-')}<br><span style="color:var(--m)">${h.cod=='1'?'COD':'Transfer (non-COD)'} · ${rp(h.amt)} · ${esc(h.berat)} kg · ${esc(K[h.kurir]?K[h.kurir][2]:h.kurir)} · ${h.jenis=='dropoff'?'Dropoff':'Pickup'}<br>${esc(h.telp)}<br>${esc(h.alamat)}, ${esc(h.kec)}, ${esc(h.kota)}<br>${esc(new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}))}${h.cs?' · CS '+esc(h.cs):''}${h.rep?' · Repeat':''}</span>`;
+const det=h=>`${esc(clIsi(h.isi)||'-')}<br><span style="color:var(--m)">${h.cod=='1'?'COD':'Transfer (non-COD)'} · ${rp(h.amt)} · ${esc(h.berat)} kg · ${esc(K[h.kurir]?K[h.kurir][2]:h.kurir)} · ${h.jenis=='dropoff'?'Dropoff':'Pickup'}<br>${esc(h.telp)}<br>${esc(h.alamat)}, ${esc(h.kec)}, ${esc(h.kota)}<br>${esc(new Date(h.ts).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'}))}${h.cs?' · CS '+esc(h.cs):''}${h.rep?' · Repeat':''}</span>`;
 const dkey=h=>[h.telp,nz(h.alamat),+h.amt,nz(h.isi),h.cod,+h.berat].join('|');
 const dbq=async q=>(await q.get()).docs.map(d=>({id:d.id,...d.data()}));
 const dayDocs=id=>{const[a,b]=rng(id);return dbq(DB.collection('orders').where('ts','>=',a).where('ts','<',b).orderBy('ts','desc').limit(1000))};
@@ -257,7 +259,7 @@ if(t.matches('[data-del]')){if(DEL!=id){DEL=id;hist();return}DEL=null;SEL.delete
 if(t.type=='checkbox'){t.checked?SEL.add(id):SEL.delete(id);hist()}});
 $('rb').onclick=async()=>{try{$('hs').textContent='Menyiapkan file...';const a=HS.slice(),s=summ(ago(0),a),jd='Rekap '+tgl();
 const hd=['Tanggal','Nama','No HP','Alamat','Kecamatan','Kota','Provinsi','Isi Paket','Pembayaran','Nominal','Berat (kg)','Kurir','Status','CS','Repeat'];
-const rows=[...a].reverse().map(h=>[new Date(h.ts).toLocaleString('id-ID'),h.nama,h.telp,h.alamat,h.kec,h.kota,h.prov,h.isi,h.cod=='1'?'COD':'Transfer',+h.amt||0,h.berat,K[h.kurir]?K[h.kurir][2]:h.kurir,ST[h.st||'baru'],h.cs||'',h.rep?'Ya':'']);
+const rows=[...a].reverse().map(h=>[new Date(h.ts).toLocaleString('id-ID'),h.nama,h.telp,h.alamat,h.kec,h.kota,h.prov,clIsi(h.isi),h.cod=='1'?'COD':'Transfer',+h.amt||0,h.berat,K[h.kurir]?K[h.kurir][2]:h.kurir,ST[h.st||'baru'],h.cs||'',h.rep?'Ya':'']);
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[jd],['Jumlah order',s.n],['Total berat (kg)',a.reduce((t,h)=>t+(+h.berat||0),0)],['Total nominal',s.codAmt+s.trfAmt],['COD (order)',s.cod],['COD (nominal)',s.codAmt],['Transfer (order)',s.trf],['Transfer (nominal)',s.trfAmt],['Jawa/Bali',s.jb],['Repeat',s.rep]]),'Rekap');
 XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([hd,...rows]),'Order');
 const d=await claude.use('downloads');if(!d){$('hs').textContent='Unduhan tidak tersedia di tampilan ini.';return}
@@ -274,7 +276,7 @@ try{const d=JSON.parse(localStorage.getItem(DK)||'null');if(d){$('in').value=d.t
 async function run(SRC){$('msg').textContent='';const no=(SRC||O).map((o,i)=>(SRC?(o.kec&&o.kota&&o.amt>=1000&&ph(o.telp).length>=10&&o.alamat&&!bad(o)):good(o))?0:(SRC?o.nama:'#'+(i+1)+' '+o.nama)).filter(Boolean);
 if(no.length){const m='Excel belum dibuat. Perbaiki dulu '+no.length+' order: '+no.slice(0,5).join(', ')+(no.length>5?', dll.':'');$(SRC?'hs':'msg').textContent=m;return}try{let sv=false;if(!SRC)sv=await persist();
 const rows=(SRC||O.map(rec)).map((o,i)=>{const e={c:o.kec,k:o.kota},k=K[o.kurir],c=o.cod=='1',a=+o.amt||0,dr=o.jenis=='dropoff';
-return[i+1,(c?'COD ':'')+(dr?'DROPOFF':'PICKUP'),k[0],k[1],S.nama,S.alamat,S.telp,S.kec,S.kota,o.nama,o.alamat,+ph(o.telp),e?e.c:'',e?e.k:'',parseFloat(String(o.berat).replace(',','.'))||1,'','','',o.isi,'','tidak',c?'':a,c?a:'','','']});
+return[i+1,(c?'COD ':'')+(dr?'DROPOFF':'PICKUP'),k[0],k[1],S.nama,S.alamat,S.telp,S.kec,S.kota,o.nama,o.alamat,+ph(o.telp),e?e.c:'',e?e.k:'',parseFloat(String(o.berat).replace(',','.'))||1,'','','',clIsi(o.isi),'','tidak',c?'':a,c?a:'','','']});
 const ws=XLSX.utils.aoa_to_sheet([H,...rows]);rows.forEach((r,i)=>{[6,11].forEach(c=>{const x=ws[XLSX.utils.encode_cell({r:i+1,c})];if(x)x.z='0'})});
 const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Upload');
 const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'}),d=await claude.use('downloads');
